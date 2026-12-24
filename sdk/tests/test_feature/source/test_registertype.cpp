@@ -2067,6 +2067,24 @@ bool TestScopedInitList()
 			"  assert( s4.value == 15 ); \n"
 			"  s4 = a ? scoped(16) : s5; \n"
 			"  assert( s4.value == 13 && s5.value == 13 ); \n"
+			"} \n"
+			"scoped source(20); \n"
+			"scoped globalCopy = source; \n"
+			"const scoped constCopy = source; \n"
+			"class Member \n"
+			"{ \n"
+			"  scoped own(21); \n"
+			"  scoped copy = own; \n"
+			"  scoped copyOfGlobal = source; \n"
+			"} \n"
+			"void copies() \n"
+			"{ \n"
+			"  Member m; \n"
+			"  assert( globalCopy.value == 20 && constCopy.value == 20 ); \n"
+			"  assert( m.copy.value == 21 && m.copyOfGlobal.value == 20 ); \n"
+			"  globalCopy = scoped(22); \n"
+			"  m.copy = scoped(23); \n"
+			"  assert( source.value == 20 && m.own.value == 21 ); \n"
 			"} \n");
 		int r = mod->Build();
 		if( r < 0 )
@@ -2078,6 +2096,11 @@ bool TestScopedInitList()
 
 		// The conditional operator copies the chosen scoped temporary into a temporary variable of its own
 		r = ExecuteString(engine, "cond()", mod);
+		if( r != asEXECUTION_FINISHED )
+			TEST_FAILED;
+
+		// Globals and class members initialized from another scoped object take ownership of the new copy
+		r = ExecuteString(engine, "copies()", mod);
 		if( r != asEXECUTION_FINISHED )
 			TEST_FAILED;
 

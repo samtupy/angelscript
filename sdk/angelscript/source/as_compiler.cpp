@@ -3594,7 +3594,8 @@ bool asCCompiler::CompileInitializationWithAssignment(asCByteCode* bc, const asC
 				else
 				{
 					MakeFunctionCall(&ctx, funcs[0], 0, args, rnode);
-					ctx.bc.Instr(asBC_RDSPtr);
+					if (!(type.GetTypeInfo()->flags & asOBJ_SCOPED))
+						ctx.bc.Instr(asBC_RDSPtr);
 					if (isVarGlobOrMem == asVGM_GLOBAL)
 					{
 						// Store the returned handle in the global variable
@@ -3607,7 +3608,17 @@ bool asCCompiler::CompileInitializationWithAssignment(asCByteCode* bc, const asC
 						ctx.bc.Instr(asBC_RDSPtr);
 						ctx.bc.InstrSHORT_DW(asBC_ADDSi, (short)offset, engine->GetTypeIdFromDataType(asCDataType::CreateType(outFunc->objectType, false)));
 					}
-					if (type.IsFuncdef())
+
+					if (type.GetTypeInfo()->flags & asOBJ_SCOPED)
+					{
+						// For scoped typed we must move the reference from the local
+						// variable rather than copy it as there is no AddRef behaviour
+						ctx.bc.InstrSHORT_DW(asBC_COPY, AS_PTR_SIZE, asTYPEID_OBJHANDLE | engine->GetTypeIdFromDataType(type));
+
+						// Clear the local variable so the reference isn't released
+						ctx.bc.InstrSHORT(asBC_ClrVPtr, (short)ctx.type.stackOffset);
+					}
+					else if (type.IsFuncdef())
 						ctx.bc.InstrPTR(asBC_REFCPY, &engine->functionBehaviours);
 					else
 						ctx.bc.InstrPTR(asBC_REFCPY, type.GetTypeInfo());
