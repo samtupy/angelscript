@@ -15,20 +15,38 @@ BODY { FONT-SIZE: 12px; FONT-FAMILY: Arial; }
 
 <h1>AngelScript Change Log</h1>
 
-<h2>Version 2.40.0 WIP - 2026/11/16</h2>
+<h2>Version 2.40.0 WIP - 2026/12/23</h2>
 
 <ul>
 <li>Bug fixes
 <ul>
 <li>Fixed issue with arm32 hardfloat native ABI support (Thanks MrK45)
+<li>Improved parsing of double literals in compiler to reduce rounding errors (Thanks R&eacute;my Stivani)
+<li>Fixed issue with registering template functions that instantiates template objects in signature (Thanks Redhacker1)
+<li>Fixed initialization of members of value types with asOBJ_ASHANDLE, e.g. weakref (Thanks KernCore91)
+<li>Fixed the number of words popped from stack in default copy constructor (Thanks helmesjo)
+<li>Fixed template instances with const subtypes (Thanks helmesjo)
+<li>Fixed illegal access to inherited private property via use of this (Thanks Miss)
+<li>Fixed crash on attempt to declare function with variadic args in script (Thanks Miss)
+<li>Fixed crash in RefCastObject if context could not be allocated (Thanks Jeremi247)
+<li>Fixed crash in RefCastObject if cast operator was written in script (Thanks ultrasound1372)
+<li>Fixed missing implicit conversion when passing object to handle reference param (Thanks ultrasound1372)
 </ul>
 <li>Library
 <ul>
 <li>Added support for Windows arm64 with MSVC (Thanks Altazimuth)
+<li>Removed unnecessary asBC_SUSPEND instructions when JIT is enabled (Thanks helmesjo)
+<li>Added validation when loading saved bytecode to ensure instructions do not attempt access outside of the variable space (Thanks TristanInSec)
+</ul>
+<li>Add-ons &amp; Samples
+<ul>
+<li>Fixed pre-compiler guards on Linux on some of the samples (Thanks Yangfl)
+<li>Fixed crash when adding breakpoints without giving the name in debugger add-on (Thanks tbaggeroftheuk)
 </ul>
 <li>Project
 <ul>
 <li>Fixed CMakeLists.txt for non-MSVC generators (Thanks MacroSoft)
+<li>Added support for building universal binary on an Intel Mac with cmake (Thanks ZehCastroSEMC)
 </ul>
 </ul>
 
